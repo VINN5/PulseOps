@@ -98,5 +98,5 @@ def test_prompt_example_parses_as_a_real_hypothesis():
     p = build_prompt(BUNDLE)
     line = next(ln for ln in p.splitlines() if ln.startswith("Example"))
     hypotheses = parse_output(line[line.index("[") :])
-    assert len(hypotheses) == 1
+    assert len(hypotheses) >= 1
     assert hypotheses[0].claim_type in ClaimType

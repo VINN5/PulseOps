@@ -62,12 +62,16 @@ def show_replies(replies: list[str], bundle, symptom: datetime, names: dict[str,
             continue
         checked = check_all(hypotheses, bundle, symptom)
         for h in checked.accepted:
-            print(f"    ACCEPT {h.id} {h.claim_type.value} conf={h.confidence}")
+            print(f"    ACCEPT {h.id} {h.claim_type.value} conf={h.confidence} title={h.title[:70]!r}")
+            if h.contradicting:
+                print(f"        against: {h.contradicting}")
             for i in h.supporting:
                 print(f"        cites {i} ({names.get(i, '?')})")
         for h, violations in checked.rejected:
             codes = sorted({v.code for v in violations})
-            print(f"    REJECT {h.id} {h.claim_type.value} conf={h.confidence} codes={codes}")
+            print(f"    REJECT {h.id} {h.claim_type.value} conf={h.confidence} codes={codes} title={h.title[:70]!r}")
+            if h.contradicting:
+                print(f"        against: {h.contradicting}")
             for i in h.supporting:
                 print(f"        cites {i} ({names.get(i, '?')})")
 
