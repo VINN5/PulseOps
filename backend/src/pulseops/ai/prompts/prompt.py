@@ -7,12 +7,16 @@ from pulseops.core.evidence_bundle.bundle import EvidenceBundle
 from pulseops.core.verification.templates import TEMPLATES
 from pulseops.models.claims import ClaimType, Hypothesis
 from pulseops.models.evidence import Evidence
+from pulseops.models.rules import RULES
 
-PROMPT_VERSION = "v3"
+PROMPT_VERSION = "v4"
 MAX_FIELD_CHARS = 200
 MAX_SHORT_CHARS = 40
 OPEN = "<<<EVIDENCE"
 CLOSE = "EVIDENCE>>>"
+
+# Read from the checker's own rules so the prompt cannot promise a cap the checker rejects.
+EXTERNAL_CAP = RULES[ClaimType.EXTERNAL_OR_UNKNOWN].max_confidence
 
 
 def clean(text: str | None, limit: int = MAX_FIELD_CHARS) -> str:
@@ -46,39 +50,59 @@ def _template_help() -> str:
     )
 
 
-def _example() -> str:
-    """One example object, built from the real model so it cannot drift from the schema.
+def _example_hypotheses() -> list[Hypothesis]:
+    """Built from the real model so the example cannot drift from the schema.
 
-    verification is empty on purpose: nothing runs verification requests yet, and the nested
-    structure was where unparseable replies went wrong (decision 0019).
+    verification is empty on purpose: nothing runs verification requests yet (decision 0019).
     """
-    example = Hypothesis(
-        id="H1",
-        title="one-sentence statement of the cause",
-        claim_type=ClaimType.BAD_CONFIG,
-        service="<service>",
-        confidence=0.7,
-        supporting=["<evidence id>"],
-        contradicting=[],
-        verification=[],
-    )
-    return json.dumps([example.model_dump(mode="json")])
+    return [
+        Hypothesis(
+            id="H1",
+            title="one-sentence statement of the most likely cause",
+            claim_type=ClaimType.BAD_CONFIG,
+            service="<service>",
+            confidence=0.7,
+            supporting=["<evidence id>"],
+            contradicting=[],
+            verification=[],
+        ),
+        Hypothesis(
+            id="H2",
+            title="a cause the evidence does not show",
+            claim_type=ClaimType.EXTERNAL_OR_UNKNOWN,
+            service=None,
+            confidence=min(0.2, EXTERNAL_CAP),
+            supporting=[],
+            contradicting=[],
+            verification=[],
+        ),
+    ]
+
+
+def _example() -> str:
+    return json.dumps([h.model_dump(mode="json") for h in _example_hypotheses()])
 
 
 def _instructions() -> list[str]:
     fields = ", ".join(Hypothesis.model_fields)
     types = ", ".join(c.value for c in ClaimType)
+    external = ClaimType.EXTERNAL_OR_UNKNOWN.value
     return [
         f"PulseOps prompt {PROMPT_VERSION}",
         "Explain the incident using ONLY the evidence listed below.",
         "Reply with a JSON array and nothing else: no prose, no code fences.",
+        "Give 2 to 4 hypotheses, most likely first. Each must name a different cause; "
+        "do not restate one cause in different words.",
         f"Each element is an object with exactly these fields: {fields}. No other fields.",
         "id is a short unique label such as H1.",
         f"claim_type must be one of: {types}.",
         "confidence is a number between 0 and 1.",
-        "supporting and contradicting are lists of evidence IDs copied from the list below.",
-        f"Every hypothesis except {ClaimType.EXTERNAL_OR_UNKNOWN.value} "
-        "needs at least one supporting ID.",
+        "supporting lists evidence IDs copied from the list below.",
+        "contradicting lists evidence IDs that argue against that hypothesis. "
+        "Use it for changes you think did not cause the incident.",
+        f"Every hypothesis except {external} needs at least one supporting ID.",
+        f"You may include {external} once, for a cause the evidence does not show. "
+        f"Its confidence must be at most {EXTERNAL_CAP}.",
         "verification is a list. Nothing in this version runs verification requests, "
         "so use [] unless a specific check is essential.",
         f"If you do include one, use only these templates and their exact params: "
