@@ -78,7 +78,7 @@ and a hash that the ID is derived from. Items are immutable.
 | Citation checker | `ai/citation_checker/` | Rejects fabricated IDs, uncited claims, type/confidence mismatches, evidence that postdates the symptom, cited change events with no linked metric, and disallowed verification templates or parameters |
 | Redactor | `ai/redactor/` | Pattern-based removal of tokens, keys, emails and IPs before text reaches a prompt |
 | Prompt | `ai/prompts/` | Versioned (`v4`: states the schema, asks for 2 to 4 ranked hypotheses and empty `verification`). Evidence is fenced in markers, angle brackets are neutralised, fields are truncated, and the model is told the block is untrusted data |
-| Orchestrator | `ai/hypotheses/` | One model call, one retry on zero acceptance, then fall back. Retry feedback uses fixed hint text only, never model-supplied strings |
+| Orchestrator | `ai/hypotheses/` | One model call; one retry when nothing passes or the most confident hypothesis is rejected; otherwise fall back to baseline C. Retry feedback uses fixed hint text only, never model-supplied strings |
 | LLM clients | `ai/llm_client/` | Anthropic, plus any OpenAI-compatible provider (Groq, Gemini, OpenRouter), with bounded retries and no prompt or key in logs. A fallback chain can try several models in order |
 
 ---
@@ -202,7 +202,7 @@ backend/
     ├── unit/            # per-module tests, including orchestrator, prompt, clients
     ├── property/        # hypothesis-based tests for the checker and redactor
     └── mock_model/      # a scripted FakeModel for tests
-docs/decisions/          # decision records 0001-0021
+docs/decisions/          # decision records 0001-0022
 scenarios/               # synthetic captures with expected root causes
 scripts/                 # smoke_llm.py and other one-off utilities
 ```
@@ -287,6 +287,7 @@ These are documented in full in [`docs/decisions/`](docs/decisions/). The import
 | 0019 | Prompt v3 asks for empty verification |
 | 0020 | Prompt v4 asks for several ranked hypotheses |
 | 0021 | 16000-token and 240s defaults; reasoning effort ignored |
+| 0022 | A model answer needs its top hypothesis to pass |
 
 ---
 
