@@ -9,7 +9,7 @@ from pulseops.models.claims import ClaimType, Hypothesis
 from pulseops.models.evidence import Evidence
 from pulseops.models.rules import RULES
 
-PROMPT_VERSION = "v4"
+PROMPT_VERSION = "v5"
 MAX_FIELD_CHARS = 200
 MAX_SHORT_CHARS = 40
 OPEN = "<<<EVIDENCE"
@@ -48,6 +48,24 @@ def _template_help() -> str:
     return "; ".join(
         f"{name}({', '.join(sorted(params))})" for name, params in sorted(TEMPLATES.items())
     )
+
+
+def _requirements() -> list[str]:
+    """What each claim type must cite, generated from the checker's rules (decision 0023)."""
+    lines = [
+        "For each hypothesis, supporting must include at least one evidence item for every "
+        "requirement of its claim_type (requirements are separated by semicolons):"
+    ]
+    for claim_type in ClaimType:
+        rule = RULES[claim_type]
+        if rule.required:
+            needs = "; ".join(n.description for n in rule.required)
+            lines.append(f"- {claim_type.value}: {needs}")
+        else:
+            lines.append(
+                f"- {claim_type.value}: no evidence needed; confidence at most {rule.max_confidence}"
+            )
+    return lines
 
 
 def _example_hypotheses() -> list[Hypothesis]:
@@ -98,6 +116,9 @@ def _instructions() -> list[str]:
         f"claim_type must be one of: {types}.",
         "confidence is a number between 0 and 1.",
         "supporting lists evidence IDs copied from the list below.",
+        *_requirements(),
+        "A change event only counts if you also cite a metric change that happened after it "
+        "on the same service.",
         "contradicting lists evidence IDs that argue against that hypothesis. "
         "Use it for changes you think did not cause the incident.",
         f"Every hypothesis except {external} needs at least one supporting ID.",

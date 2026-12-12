@@ -20,9 +20,9 @@ def example_hypotheses():
     return parse_output(line[line.index("[") :])
 
 
-def test_version_is_v4():
-    assert PROMPT_VERSION == "v4"
-    assert "prompt v4" in build_prompt(BUNDLE)
+def test_version_is_v5():
+    assert PROMPT_VERSION == "v5"
+    assert "prompt v5" in build_prompt(BUNDLE)
 
 
 def test_example_first_hypothesis_has_empty_verification():
