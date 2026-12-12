@@ -40,11 +40,11 @@ def parse_output(raw: str) -> list[Hypothesis]:
 _HINTS = {
     "fabricated_id": "you cited evidence IDs that are not in the bundle",
     "uncited": "a claim had no supporting evidence",
-    "type_fit": "the cited evidence does not fit the claim type or confidence",
+    "type_fit": "supporting must include what the claim type requires (see the requirements list) and respect any confidence cap",
     "time_sanity": "cited evidence postdates the symptom",
     "template_not_allowed": "a verification template is not on the allow-list",
     "bad_params": "a verification request had the wrong parameters",
-    "unlinked_change": "a cited change event has no cited metric change that followed it on the same service",
+    "unlinked_change": "cite each change event together with a metric change that followed it on the same service",
 }
 
 # Fixed text, like _HINTS: nothing the model wrote goes back into the retry prompt.
