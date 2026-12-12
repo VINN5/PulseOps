@@ -170,8 +170,8 @@ and set `PULSEOPS_MODEL`.
 | `PULSEOPS_PROVIDER` | Which provider to use (default `groq`) |
 | `PULSEOPS_MODEL` | Override the provider's default model |
 | `PULSEOPS_CHAIN` | Try several models in order, e.g. `groq:openai/gpt-oss-120b,openrouter` |
-| `PULSEOPS_MAX_TOKENS` | Output token limit per call (default 8000; reasoning models need room) |
-| `PULSEOPS_TIMEOUT` | Seconds before a call times out (default 120) |
+| `PULSEOPS_MAX_TOKENS` | Output token limit per call (default 16000; reasoning models need room) |
+| `PULSEOPS_TIMEOUT` | Seconds before a call times out (default 240) |
 
 Check that a key and model work with one tiny call:
 
@@ -202,7 +202,7 @@ backend/
     ├── unit/            # per-module tests, including orchestrator, prompt, clients
     ├── property/        # hypothesis-based tests for the checker and redactor
     └── mock_model/      # a scripted FakeModel for tests
-docs/decisions/          # decision records 0001-0020
+docs/decisions/          # decision records 0001-0021
 scenarios/               # synthetic captures with expected root causes
 scripts/                 # smoke_llm.py and other one-off utilities
 ```
@@ -286,6 +286,7 @@ These are documented in full in [`docs/decisions/`](docs/decisions/). The import
 | 0018 | Longer timeout and token limit |
 | 0019 | Prompt v3 asks for empty verification |
 | 0020 | Prompt v4 asks for several ranked hypotheses |
+| 0021 | 16000-token and 240s defaults; reasoning effort ignored |
 
 ---
 

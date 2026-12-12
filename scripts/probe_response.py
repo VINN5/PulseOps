@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import os
+import time
 import sys
 from pathlib import Path
 
@@ -22,18 +23,22 @@ def main() -> int:
     provider = PROVIDERS[os.environ.get("PULSEOPS_PROVIDER") or "groq"]
     model = os.environ.get("PULSEOPS_MODEL") or provider.default_model
     max_tokens = int(os.environ.get("PROBE_MAX_TOKENS", "1500"))
+    effort = os.environ.get("PROBE_EFFORT", "")
+    extra = {"reasoning": {"effort": effort}} if effort else {}
     bundle = build_bundle(run_pipeline(ROOT / "scenarios" / scenario / "capture"))
+    t0 = time.monotonic()
     r = httpx.post(
         provider.url,
         headers={"Authorization": f"Bearer {os.environ[provider.key_env]}"},
         json={
             "model": model,
             "max_tokens": max_tokens,
+            **extra,
             "messages": [{"role": "user", "content": build_prompt(bundle)}],
         },
-        timeout=120,
+        timeout=300,
     )
-    print(f"status={r.status_code} model={model} max_tokens={max_tokens}")
+    print(f"status={r.status_code} model={model} max_tokens={max_tokens} effort={effort!r} elapsed={time.monotonic() - t0:.0f}s")
     try:
         data = r.json()
     except ValueError:
@@ -43,12 +48,14 @@ def main() -> int:
         choice = data["choices"][0]
         msg = choice["message"]
     except (KeyError, IndexError, TypeError):
+        print("error body:", str(data)[:300])
         print("no choices; top-level keys:",
               sorted(data) if isinstance(data, dict) else type(data).__name__)
         return 1
     content = msg.get("content")
     print("finish_reason:", choice.get("finish_reason"))
-    print("usage:", data.get("usage"))
+    u = data.get("usage") or {}
+    print("tokens: completion", u.get("completion_tokens"), "reasoning", (u.get("completion_tokens_details") or {}).get("reasoning_tokens"))
     print("message keys:", sorted(msg))
     print("content:", type(content).__name__, len(content or ""))
     for k in ("reasoning", "reasoning_content"):

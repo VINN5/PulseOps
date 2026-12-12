@@ -17,7 +17,7 @@ def test_default_timeout_comes_from_the_factory(monkeypatch):
     monkeypatch.setenv("GROQ_API_KEY", KEY)
     monkeypatch.delenv("PULSEOPS_TIMEOUT", raising=False)
     monkeypatch.delenv("PULSEOPS_MODEL", raising=False)
-    assert make_model("groq")._timeout == DEFAULT_TIMEOUT == 120.0
+    assert make_model("groq")._timeout == DEFAULT_TIMEOUT == 240.0
 
 
 def test_env_overrides_the_timeout(monkeypatch):
