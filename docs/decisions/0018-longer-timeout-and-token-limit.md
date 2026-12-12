@@ -28,3 +28,4 @@ measurements of a limit.
   unlinked_change rule was not exercised on this model. Claim type matched the answer key in 2
   of 10 runs; the model prefers bad_config. Neither is resolved here.
 - Re-measure with the 8000-token, 120s defaults (nemotron-3.5-lightning, decoy_deploy, 10 runs): accepted 9/10, 2 needed a retry, all 12 completed calls ended with stop, no 200/length failure and no ReadTimeout in the call log. 12 calls cannot show the old 2-in-14 length rate is gone (it would be absent about one time in six by chance at that rate). The one fallback was two unparseable replies in a row. All 6 unparseable replies whose endings were seen across both batches mis-close the verification list (}}}] or }}}]]). The checker rejected 2 hypotheses with type_fit; one of them cited only the change event and also got unlinked_change, and the retry fixed it.
+- Superseded in part by 0021: the factory defaults are now 16000 tokens and 240s.

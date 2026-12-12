@@ -25,7 +25,8 @@ log = structlog.get_logger(__name__)
 
 # Reasoning models spend output tokens on thinking before they write the answer. At 1500 one
 # did not finish thinking and returned no text (decision 0017).
-DEFAULT_MAX_TOKENS = 8000
+# 8000 truncated about a third of calls under prompt v4; 16000 did not in 10 runs (decision 0021).
+DEFAULT_MAX_TOKENS = 16000
 
 
 @dataclass(frozen=True)
@@ -87,7 +88,7 @@ def resolve_max_tokens() -> int:
 
 
 # Reasoning calls took 15-30s at 4000 tokens and one hit the old 30s timeout (decision 0018).
-DEFAULT_TIMEOUT = 120.0
+DEFAULT_TIMEOUT = 240.0
 
 
 def resolve_timeout() -> float:
