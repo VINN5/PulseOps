@@ -36,3 +36,4 @@ about 8 minutes and did not appear in the summary line "call failures: none".
 - Whether the slower calls come from the longer prompt or from provider load was not separated.
 - Client-level retries are invisible in the evaluation summary. A fix is planned: report client
   retries by status and per-call time.
+- Update (probe): with the v5 prompt, 2 of 3 probe calls completed, with 7154 and 8637 completion tokens (6829 and 8366 reasoning) in 88s and 78s, about 81 and 111 tokens/s; the third died with a dropped connection (incomplete chunked read). The 10 earlier probe calls (prompts v2-v4) averaged about 6755 completion tokens at about 73-165 tokens/s depending on the session. So v5 may add about a sixth more reasoning (2 calls only) and most of the slowdown looks like lower provider throughput in that session. The split is not established.

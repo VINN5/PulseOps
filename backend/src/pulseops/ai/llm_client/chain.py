@@ -44,6 +44,15 @@ class FallbackModel:
         self.answered_label: str | None = None
         self.answered_by: str | None = None
 
+    def drain_attempts(self) -> list[tuple[str, float]]:
+        """Collect and clear the HTTP attempt records of every model in the chain."""
+        out: list[tuple[str, float]] = []
+        for m in self.models:
+            drain = getattr(m, "drain_attempts", None)
+            if callable(drain):
+                out.extend(drain())
+        return out
+
     def complete(self, prompt: str) -> str:
         self.answered_label = None
         self.answered_by = None

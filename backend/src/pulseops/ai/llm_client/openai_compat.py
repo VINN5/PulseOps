@@ -121,6 +121,7 @@ class OpenAICompatModel:
         timeout: float = 30.0,
         max_retries: int = 2,
         sleep: Callable[[float], None] = time.sleep,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         key = api_key or os.environ.get(provider.key_env)
         if not key:
@@ -135,6 +136,8 @@ class OpenAICompatModel:
         self._timeout = timeout
         self._max_retries = max_retries
         self._sleep = sleep
+        self._clock = clock
+        self._attempts: list[tuple[str, float]] = []
 
     def complete(self, prompt: str) -> str:
         self.answered_by = None
@@ -151,6 +154,7 @@ class OpenAICompatModel:
         digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:12]
         for attempt in range(self._max_retries + 1):
             try:
+                t0 = self._clock()
                 resp = httpx.post(
                     self._provider.url, headers=headers, json=body, timeout=self._timeout
                 )
@@ -158,6 +162,7 @@ class OpenAICompatModel:
             except httpx.TransportError as e:
                 resp = None
                 status = type(e).__name__
+            self._attempts.append((str(status), self._clock() - t0))
             ok = resp is not None and resp.status_code == 200
             code = None if ok else error_code(resp)
             log.info(
@@ -188,6 +193,11 @@ class OpenAICompatModel:
                 ) from None
             self._sleep(retry_delay(attempt, resp))
         raise LLMError("unreachable")  # pragma: no cover
+
+    def drain_attempts(self) -> list[tuple[str, float]]:
+        """Return and clear the (status, seconds) of each HTTP attempt since the last drain."""
+        out, self._attempts = self._attempts, []
+        return out
 
     @staticmethod
     def _parse(resp: httpx.Response) -> tuple[str, str | None]:

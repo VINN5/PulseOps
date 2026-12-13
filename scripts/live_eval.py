@@ -142,6 +142,8 @@ def main() -> int:
     print(f"call failures by status: {model.failure_counts() or 'none'}")
     print(f"answering models:        {model.answered_counts() or 'not reported'}")
     print(f"finish reasons:          {model.finish_counts() or 'not reported'}")
+    print(f"client attempts by status: {model.attempt_counts() or 'not reported'}")
+    print(f"attempt time:            {model.attempt_time_summary() or 'not reported'}")
     return 0
 
 
