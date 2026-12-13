@@ -202,7 +202,7 @@ backend/
     ├── unit/            # per-module tests, including orchestrator, prompt, clients
     ├── property/        # hypothesis-based tests for the checker and redactor
     └── mock_model/      # a scripted FakeModel for tests
-docs/decisions/          # decision records 0001-0023
+docs/decisions/          # decision records 0001-0024
 scenarios/               # synthetic captures with expected root causes
 scripts/                 # smoke_llm.py and other one-off utilities
 ```
@@ -289,6 +289,7 @@ These are documented in full in [`docs/decisions/`](docs/decisions/). The import
 | 0021 | 16000-token and 240s defaults; reasoning effort ignored |
 | 0022 | A model answer needs its top hypothesis to pass |
 | 0023 | Prompt v5 states what each claim type must cite |
+| 0024 | The evaluation reports every client-level HTTP attempt |
 
 ---
 
