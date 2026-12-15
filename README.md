@@ -107,8 +107,8 @@ python -m pulseops.cli scenarios\decoy_deploy
 The report lists a timeline of detected changes and the ranked hypotheses with their feature
 breakdowns. Evidence IDs in the report are the same IDs a model would be allowed to cite.
 
-> The CLI runs the **deterministic** path only. The LLM step is available as a library
-> (`pulseops.ai.hypotheses.orchestrator.run_model_step`) but is not yet wired into the CLI.
+> By default the CLI runs the **deterministic** path only. With `--model` it also asks a language model
+> and shows its checked answer beside baseline C; `--report-json` prints the whole report as JSON (see below).
 
 ---
 
@@ -173,6 +173,13 @@ and set `PULSEOPS_MODEL`.
 | `PULSEOPS_MAX_TOKENS` | Output token limit per call (default 16000; reasoning models need room) |
 | `PULSEOPS_TIMEOUT` | Seconds before a call times out (default 240) |
 
+Ask the model from the command line. Its answer is checked against the evidence and shown beside baseline C, and the report still prints if no key is set:
+
+    python -m pulseops.cli scenarios\pool_exhaustion --model
+    python -m pulseops.cli scenarios\pool_exhaustion --report-json
+
+`--report-json` prints the whole report as JSON (schema `pulseops.report/1`), with a `model` block when `--model` is also given. Only hypotheses that passed the checker are shown, and model-written text is cleaned of control characters first.
+
 Check that a key and model work with one tiny call:
 
 ```powershell
@@ -202,7 +209,7 @@ backend/
     ├── unit/            # per-module tests, including orchestrator, prompt, clients
     ├── property/        # hypothesis-based tests for the checker and redactor
     └── mock_model/      # a scripted FakeModel for tests
-docs/decisions/          # decision records 0001-0024
+docs/decisions/          # decision records 0001-0025
 scenarios/               # synthetic captures with expected root causes
 scripts/                 # smoke_llm.py and other one-off utilities
 ```
@@ -290,6 +297,7 @@ These are documented in full in [`docs/decisions/`](docs/decisions/). The import
 | 0022 | A model answer needs its top hypothesis to pass |
 | 0023 | Prompt v5 states what each claim type must cite |
 | 0024 | The evaluation reports every client-level HTTP attempt |
+| 0025 | The CLI can ask the model; model text is cleaned before display |
 
 ---
 
