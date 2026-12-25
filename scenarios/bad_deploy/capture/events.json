@@ -1,0 +1,29 @@
+[
+  {
+    "id": "chg-4415",
+    "kind": "deploy",
+    "service": "inventory",
+    "time": "2026-04-02T09:17:40+00:00",
+    "summary": "inventory v3.8.2",
+    "actor": "ci",
+    "ref": "commit 7be2d0"
+  },
+  {
+    "id": "chg-4412",
+    "kind": "config_change",
+    "service": "search",
+    "time": "2026-04-02T09:16:50+00:00",
+    "summary": "search_cache_ttl 300 -> 120",
+    "actor": "ops",
+    "ref": "commit 41c9aa"
+  },
+  {
+    "id": "chg-4398",
+    "kind": "deploy",
+    "service": "search",
+    "time": "2026-04-02T08:41:30+00:00",
+    "summary": "search v5.1.0",
+    "actor": "ci",
+    "ref": "commit d02f6b"
+  }
+]
