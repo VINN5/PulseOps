@@ -133,8 +133,9 @@ Currently populated:
 |---|---|
 | `pool_exhaustion` | A connection-pool exhaustion that shows up as latency on an upstream service |
 | `decoy_deploy` | The same fault with an unrelated deploy placed nearby, to check the deploy is not blamed |
+| `bad_deploy` | An independent fault: a deploy of `inventory` slows a different call chain (storefront, cart, inventory), with a config change and an older deploy on `search` as decoys |
 
-**These two are not independent.** `decoy_deploy` is a variant of the first with the same seed and
+**The first two are not independent;** `bad_deploy` is separate. `decoy_deploy` is a variant of the first with the same seed and
 fault (decision 0006). Treat them as one scenario with two layouts when judging accuracy.
 
 To add a scenario: create the folder with the files above, generate the capture with a script so it
@@ -209,7 +210,7 @@ backend/
     ├── unit/            # per-module tests, including orchestrator, prompt, clients
     ├── property/        # hypothesis-based tests for the checker and redactor
     └── mock_model/      # a scripted FakeModel for tests
-docs/decisions/          # decision records 0001-0025
+docs/decisions/          # decision records 0001-0026
 scenarios/               # synthetic captures with expected root causes
 scripts/                 # smoke_llm.py and other one-off utilities
 ```
@@ -298,6 +299,7 @@ These are documented in full in [`docs/decisions/`](docs/decisions/). The import
 | 0023 | Prompt v5 states what each claim type must cite |
 | 0024 | The evaluation reports every client-level HTTP attempt |
 | 0025 | The CLI can ask the model; model text is cleaned before display |
+| 0026 | A second, independent scenario: bad_deploy |
 
 ---
 
