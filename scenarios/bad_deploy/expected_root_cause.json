@@ -1,0 +1,16 @@
+{
+  "service": "inventory",
+  "claim_type": "bad_deploy",
+  "trigger": "chg-4415",
+  "decoys": [
+    "chg-4412",
+    "chg-4398"
+  ],
+  "allowed_alternates": [],
+  "injected_changes": {
+    "inventory/latency_p99": "2026-04-02T09:19:00+00:00",
+    "cart/latency_p99": "2026-04-02T09:19:45+00:00",
+    "storefront/latency_p99": "2026-04-02T09:21:30+00:00"
+  },
+  "synthetic": true
+}

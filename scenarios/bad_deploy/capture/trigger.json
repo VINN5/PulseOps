@@ -1,0 +1,6 @@
+{
+  "service": "storefront",
+  "symptom_metric": "latency_p99",
+  "alert_time": "2026-04-02T09:24:00+00:00",
+  "window_start": "2026-04-02T09:00:00+00:00"
+}
